@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "quotasense",
+  "name": "QuotaSense",
+  "version": "0.1.0",
+  "description": "Claude, Codex and Ollama quota, your machines and Ŧ use from the local QuotaSense app, in the status bar and a right sidebar panel. Display only: reads the app on this machine.",
+  "author": { "name": "QuotaSense" },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": { "orca": ">=1.4.248" },
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      { "id": "glance", "title": "QuotaSense", "icon": "gauge", "entry": "panel/index.html", "ui": "html" }
+    ],
+    "commands": [
+      { "id": "quotasense.refresh", "title": "QuotaSense: Refresh" }
+    ],
+    "statusBarItems": [
+      { "id": "quotasense", "text": "QuotaSense", "icon": "gauge", "tooltip": "QuotaSense", "command": "quotasense.refresh" }
+    ]
+  },
+  "capabilities": []
+}

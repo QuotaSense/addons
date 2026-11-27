@@ -1,0 +1,11 @@
+{
+  "name": "quotasense-orca",
+  "private": true,
+  "description": "Development tooling only. Orca runs the plugin straight from its source and installs nothing from here.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "copy": "node scripts/copy-glance.js",
+    "test": "node scripts/copy-glance.js && node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "quotasense",
+  "version": "0.1.0",
+  "description": "Checks your Claude, Codex, Ollama and Antigravity quota with QuotaSense before big work, and logs when an agent session starts and ends.",
+  "author": { "name": "QuotaSense" },
+  "homepage": "https://quotasense.com",
+  "license": "MIT",
+  "keywords": ["quota", "usage", "claude", "codex", "limits"]
+}

@@ -1,0 +1,11 @@
+/* Webview frame around the shared glance panel (glance.css). Sits on the editor's sidebar colour and takes the theme's
+   ink, muted ink and font; borders are the foreground at low strength, as the text panels' dim borders. */
+body { margin: 0; padding: 8px; background: var(--vscode-sideBar-background, transparent); }
+.qs-note, .qs-wait { font: 12px/1.4 system-ui, sans-serif; color: var(--vscode-descriptionForeground, #5d6673); margin-bottom: 8px; }
+:root .qg, :root[data-theme] .qg {
+  --bg: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --ink: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  --muted: var(--vscode-descriptionForeground);
+  --line: color-mix(in srgb, var(--vscode-foreground) 30%, var(--bg));
+  font-family: var(--vscode-font-family, system-ui, sans-serif); font-size: var(--vscode-font-size, 13px);
+}

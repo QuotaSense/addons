@@ -1,0 +1,19 @@
+id = "quotasense"
+name = "QuotaSense"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Quota, machines and spend from the QuotaSense app, in a side panel"
+platforms = ["linux", "macos"]
+
+# The panel: a terminal pane that draws the two glance tabs (Now, Usage).
+[[panes]]
+id = "glance"
+title = "QuotaSense"
+command = ["python3", "panel.py"]
+
+# Opens the panel as a split on the right of the focused pane (the manifest default would be an overlay).
+[[actions]]
+id = "open"
+title = "QuotaSense side panel"
+contexts = ["workspace"]
+command = ["sh", "-c", "exec \"$HERDR_BIN_PATH\" plugin pane open --plugin quotasense --entrypoint glance --placement split --direction right"]

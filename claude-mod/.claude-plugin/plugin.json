@@ -1,0 +1,9 @@
+{
+  "name": "quotasense",
+  "version": "0.1.0",
+  "description": "QuotaSense beside the chat: quota, machines and spend in a docked pane, a one-line band, alert toasts",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "QuotaSense"
+  }
+}

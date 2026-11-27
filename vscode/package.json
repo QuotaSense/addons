@@ -1,0 +1,40 @@
+{
+  "name": "quotasense",
+  "displayName": "QuotaSense",
+  "description": "Claude, Codex and Ollama quota, your machines and Ŧ use from the local QuotaSense app, in the status bar and a side panel.",
+  "version": "0.1.3",
+  "publisher": "quotasense",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": { "type": "git", "url": "https://github.com/QuotaSense/addons.git" },
+  "engines": { "vscode": "^1.82.0" },
+  "categories": ["Other"],
+  "keywords": ["claude", "codex", "quota", "usage", "tokens"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "quotasense", "title": "QuotaSense", "icon": "media/activity.svg" }]
+    },
+    "views": {
+      "quotasense": [{ "type": "webview", "id": "quotasense.glance", "name": "Glance" }]
+    },
+    "commands": [
+      { "command": "quotasense.show", "title": "Show Panel", "category": "QuotaSense" },
+      { "command": "quotasense.refresh", "title": "Refresh", "category": "QuotaSense", "icon": "$(refresh)" },
+      { "command": "quotasense.openApp", "title": "Open QuotaSense App", "category": "QuotaSense", "icon": "$(link-external)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "quotasense.refresh", "when": "view == quotasense.glance", "group": "navigation" },
+        { "command": "quotasense.openApp", "when": "view == quotasense.glance", "group": "navigation" }
+      ]
+    }
+  },
+  "scripts": {
+    "copy": "node scripts/copy-glance.js",
+    "vscode:prepublish": "node scripts/copy-glance.js",
+    "test": "node scripts/copy-glance.js && node --test test/*.test.js",
+    "package": "npx -y @vscode/vsce@4.1.0 package --no-dependencies"
+  }
+}

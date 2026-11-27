@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+*.vsix
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
+.base-ast/
+.base-ast-cache/

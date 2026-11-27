@@ -1,0 +1,13 @@
+/* Orca's right sidebar frame around the shared glance panel (glance.css, copied in unchanged). It takes Orca's
+   --orca-* theme variables (set in the frame and updated in place on a theme change); borders are the foreground at
+   low strength, as the text panels' dim borders. 1px strokes only. */
+html, body { margin: 0; background: var(--orca-background, transparent); }
+body { padding: 8px; }
+.qs-note, .qs-wait { font: 12px/1.4 var(--orca-font-sans, system-ui, sans-serif); color: var(--orca-muted-foreground, #98a2ae); margin-bottom: 8px; }
+:root .qg, :root[data-theme] .qg {
+  --bg: var(--orca-background);
+  --ink: var(--orca-foreground);
+  --muted: var(--orca-muted-foreground);
+  --line: color-mix(in srgb, var(--orca-foreground) 30%, var(--orca-background));
+  font-family: var(--orca-font-sans, system-ui, sans-serif);
+}

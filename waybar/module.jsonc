@@ -1,0 +1,10 @@
+{
+  "custom/quotasense": {
+    "exec": "quotasense glance --waybar",
+    "return-type": "json",
+    "interval": 60,
+    "format": "QS {}",
+    "tooltip": true,
+    "on-click": "quotasense open"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [{ "command": "quotasense log --hook cursor-start", "timeout": 10 }],
+    "sessionEnd": [{ "command": "quotasense log --hook cursor-stop", "timeout": 10 }]
+  }
+}

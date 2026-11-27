@@ -1,0 +1,125 @@
+/* The glance panel (glance-web.js): the text panels' design (glance_text.py) as HTML. Colour tokens from style.css,
+   scoped to .qg so a host page keeps its own; light, dark by the system, and the data-theme switch both ways. A host
+   (the VS Code webview's panel.css) may map --bg, --ink, --muted and --line to its theme. 1px strokes only. */
+.qg { --bg: #ffffff; --ink: #14171c; --muted: #5d6673; --line: #c9ced6; --dots: #c9ced6;
+  --ok: #095b46; --warn: #8a6a00; --bad: #b00000; --brand: #fac800; --brand-text: #8a6500; --ink-on-brand: #1a1f25;
+  --s-claude: #d97757; --s-codex: #0075e7; --s-ollama: #5c708c; --s-antigravity: #537fc4;
+  --h0: #142c6f; --h1: #5b1810; --h2: #b481cb; --h3: #5ca28b; --h4: #7704aa; --h5: #cd1aa5; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .qg { --bg: #181b2b; --ink: #e9edf2; --muted: #98a2ae; --line: #4a4f63; --dots: #3a3f52;
+    --ok: #48bb78; --warn: #fac800; --bad: #ff1e1e; --brand-text: var(--brand); --s-codex: #3a94fe; --rh-we: #c3cad3; --rh-today: #fac800;
+    --h0: #1ee4f6; --h1: #77682e; --h2: #e50a7a; --h3: #8afd90; --h4: #6a45f0; --h5: #ab68ba; color-scheme: dark; }
+}
+:root[data-theme="dark"] .qg { --bg: #181b2b; --ink: #e9edf2; --muted: #98a2ae; --line: #4a4f63; --dots: #3a3f52;
+  --ok: #48bb78; --warn: #fac800; --bad: #ff1e1e; --brand-text: var(--brand); --s-codex: #3a94fe; --rh-we: #c3cad3; --rh-today: #fac800;
+  --h0: #1ee4f6; --h1: #77682e; --h2: #e50a7a; --h3: #8afd90; --h4: #6a45f0; --h5: #ab68ba; color-scheme: dark; }
+
+.qg { container: qg / inline-size; position: relative; background: var(--bg); color: var(--ink);
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+.qg * { box-sizing: border-box; }
+/* Braille bars and charts: one cell a character, so a monospace face; renderGlance measures .qg-probe for the cell width */
+.qg-b { display: block; min-width: 0; overflow: hidden; white-space: pre; letter-spacing: 0; line-height: 1.2;
+  font-family: var(--vscode-editor-font-family, ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace); }
+.qg-b i { display: inline-block; width: 1ch; font-style: normal; text-align: center; }
+.qg-probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; display: inline; }
+.qg-mono { font-family: var(--vscode-editor-font-family, ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace); }
+
+/* inks: dim, levels, the brand, series and machine colours */
+.qg-dim { color: var(--muted); }
+.qg-ok { color: var(--ok); } .qg-warn { color: var(--warn); } .qg-bad { color: var(--bad); } .qg-stale { color: var(--muted); }
+.qg-brand { color: var(--brand-text); }
+.qg-u { font-weight: 700; } .qg-tr { color: var(--dots); } .qg-pace { color: var(--muted); } .qg-red { color: var(--bad); }
+.qg-p-claude { color: var(--s-claude); } .qg-p-codex { color: var(--s-codex); } .qg-p-ollama { color: var(--s-ollama); } .qg-p-antigravity { color: var(--s-antigravity); }
+.qg-h0 { color: var(--h0); } .qg-h1 { color: var(--h1); } .qg-h2 { color: var(--h2); } .qg-h3 { color: var(--h3); } .qg-h4 { color: var(--h4); } .qg-h5 { color: var(--h5); }
+.qg-r { text-align: right; white-space: nowrap; }
+.qg-cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the title row and the tab switch */
+.qg-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; }
+.qg-title b { font-weight: 700; }
+.qg-pro { color: var(--brand-text); }
+.qg-tabs { display: flex; justify-content: flex-end; margin: 4px 0 2px; }
+.qg-tab { background: none; border: 1px solid var(--line); border-left-width: 0; border-radius: 0; margin: 0; padding: 1px 6px;
+  font: inherit; line-height: 18px; color: var(--ink); cursor: pointer; }
+.qg-tab:first-child { border-left-width: 1px; }
+.qg-tab[aria-selected="true"] { background: var(--brand); color: var(--ink-on-brand); font-weight: 700; }
+.qg-tab:focus-visible { outline: 1px solid var(--ink); outline-offset: -3px; }
+.qg-tab > span { display: inline-flex; flex-direction: column; }
+.qg-tab > span::after { content: attr(data-l); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }  /* the bold width kept: switching moves no label */
+.qg-ts { display: none !important; }
+@container qg (max-width: 262px) { .qg-tl { display: none !important; } .qg-ts { display: inline-flex !important; } }
+
+.qg-stalebar { margin-top: 6px; }
+.qg-isstale .qg-body { opacity: .6; }
+
+/* cards: a 1px square border, the title bold in the top border, a dim note at its right end */
+.qg-card { border: 1px solid var(--line); padding: 10px 8px 6px; margin-top: 16px; overflow-wrap: anywhere; }
+.qg-ct { display: flex; justify-content: space-between; gap: 8px; margin: -20px -4px 2px; height: 18px; font: inherit; line-height: 18px; }
+.qg-ct > span { background: var(--bg); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qg-cn { font-weight: 700; color: var(--ink); min-width: 0; }
+.qg-cr { color: var(--muted); flex: none; }
+.qg-ct > .qg-cr:has(.qg-wins) { padding: 0; }  /* the Projects window switch: its edge on the card's right padding */
+.qg-wins { display: inline-flex; }
+.qg-win { background: var(--bg); border: 1px solid var(--line); border-left-width: 0; border-radius: 0; margin: 0; padding: 0 5px;
+  font: inherit; line-height: 16px; color: var(--ink); cursor: pointer; }  /* = .qg-tab, one row high in the card's top border */
+.qg-win:first-child { border-left-width: 1px; }
+.qg-win[aria-pressed="true"] { background: var(--brand); color: var(--ink-on-brand); font-weight: 700; }
+.qg-win:focus-visible { outline: 1px solid var(--ink); outline-offset: -3px; }
+.qg-c-bad { border-color: var(--bad); } .qg-c-bad .qg-mark, .qg-c-bad .qg-cr { color: var(--bad); }
+.qg-c-warn { border-color: var(--warn); } .qg-c-warn .qg-mark, .qg-c-warn .qg-cr { color: var(--warn); }
+.qg-rule { border: 0; border-top: 1px solid var(--line); margin: 6px -8px; }
+.qg-kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+
+/* Quota: window | bar | % | ▲ | reset */
+.qg-quota { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: 6px; align-items: baseline; }
+.qg-qr { display: contents; }
+.qg-isold, .qg-isold .qg-dim { color: var(--muted); }
+.qg-ph { grid-column: 1 / -1; } .qg-ph:not(:first-child) { margin-top: 4px; }
+.qg-ns { grid-column: 3 / -1; text-align: right; }
+.qg-qs { grid-column: 2 / -1; }
+.qg-lv:empty { margin-left: -6px; }
+
+/* Machines: one grid, so provider lines share columns: provider | version | plan | sign-in | last active */
+.qg-mach { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; }
+.qg-mn { grid-column: 1; white-space: nowrap; }
+.qg-mn:not(:first-child), .qg-mn:not(:first-child) + .qg-mb, .qg-mn:not(:first-child) + .qg-mb + .qg-r { margin-top: 4px; }
+.qg-mb { grid-column: 2 / 5; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.qg-mb > .qg-b { flex: 1 1 0; }
+.qg-mt { white-space: nowrap; }
+.qg-mach > .qg-r { grid-column: 5; }
+.qg-pn { grid-column: 1; padding-left: 1.15em; white-space: nowrap; }
+.qg-mv { grid-column: 2; white-space: nowrap; } .qg-mp { grid-column: 3; white-space: nowrap; }
+.qg-ms { grid-column: 4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container qg (max-width: 440px) { .qg-mp { display: none; } }  /* plan gives way first, then version */
+@container qg (max-width: 300px) { .qg-mv { display: none; } }
+
+/* Usage: label | Ŧ | ≈ $, then day ┤ bar Ŧ */
+.qg-sum { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 12px; }
+.qg-days { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; }
+.qg-days > :nth-child(4n+1) { padding-right: .35em; } .qg-days > :nth-child(4n) { padding-left: .5em; }
+
+/* Last 24 hours: per machine a head row, then the chart's two rows beside ↑Ŧ and ≈ $; the axis */
+.qg-l24 { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.qg-lh { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+.qg-lh:not(:first-child) { margin-top: 4px; }
+.qg-l24 > .qg-b { padding-left: 1.15em; line-height: 1.1; }
+.qg-lv2 { border-left: 1px solid var(--line); padding-left: .5em; margin-left: .25em; text-align: right; white-space: nowrap; line-height: 1.1; }
+
+/* Projects: ▪ | name | tags | last, then | bar | Ŧ | ≈ $ */
+.qg-projs { display: grid; grid-template-columns: .9em minmax(0, 1fr) auto auto; column-gap: 8px; align-items: baseline; }
+.qg-tags { white-space: nowrap; text-align: right; }
+
+/* Trends */
+.qg-rh { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: baseline; }
+.qg-today { font-weight: 700; }
+/* Weekly rhythm: ■ an hour shaded by its level 1-5 toward the card, □ none; weekdays blue, the weekend grey, today brand */
+.qg-rwd { --rh: var(--s-codex); } .qg-rwe { --rh: var(--rh-we, #4a5260); } .qg-rt { --rh: var(--rh-today, #b38600); }
+.qg-k0 { color: var(--dots); } .qg-k1 { color: color-mix(in oklab, var(--rh) 30%, var(--bg)); } .qg-k2 { color: color-mix(in oklab, var(--rh) 48%, var(--bg)); }
+.qg-k3 { color: color-mix(in oklab, var(--rh) 66%, var(--bg)); } .qg-k4 { color: color-mix(in oklab, var(--rh) 84%, var(--bg)); } .qg-k5 { color: var(--rh); }
+.qg-rl { justify-self: end; display: flex; gap: 4px; align-items: baseline; } .qg-rl .qg-b { display: inline; }
+.qg-share { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto auto; column-gap: 8px; align-items: baseline; }
+.qg-share > .qg-cut { max-width: 12em; }
+
+/* Tips */
+.qg-used { display: flex; justify-content: space-between; gap: 8px; }
+.qg-used .qg-r > span + span { margin-left: 1em; }

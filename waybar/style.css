@@ -1,0 +1,8 @@
+/* QuotaSense Waybar module (custom/quotasense). Colours = the app's dark tokens (quotasense/pwa/glance.css).
+   Classes = glance level: ok, warn, bad, none, plus stale when the reading is over 15 minutes old. */
+#custom-quotasense { padding: 0 8px; }
+#custom-quotasense.ok { color: #48bb78; }
+#custom-quotasense.warn { color: #fac800; }
+#custom-quotasense.bad { color: #ff1e1e; }
+#custom-quotasense.none,
+#custom-quotasense.stale { color: #98a2ae; }
