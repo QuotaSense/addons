@@ -1,0 +1,12 @@
+{
+  "name": "quotasense",
+  "description": "QuotaSense add-ons for Claude Code",
+  "owner": { "name": "QuotaSense" },
+  "plugins": [
+    {
+      "name": "quotasense",
+      "source": "./claude-mod",
+      "description": "QuotaSense beside the chat: quota, machines and spend in a docked pane, a one-line band, alert toasts"
+    }
+  ]
+}
